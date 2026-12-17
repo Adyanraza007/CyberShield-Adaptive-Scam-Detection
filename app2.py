@@ -2018,11 +2018,10 @@ def main():
 
                 st.session_state["last_result"] = result
                 st.session_state["last_rule_analysis"] = rule_analysis
-            except Exception:
-                st.error("The prediction could not be completed. Check the terminal for the technical error.")
+            except Exception as e:
+                st.exception(e)
                 st.session_state["last_result"] = None
                 st.session_state["last_rule_analysis"] = None
-
     result_to_show = st.session_state.get("last_result")
     rule_analysis_to_show = st.session_state.get("last_rule_analysis")
 
