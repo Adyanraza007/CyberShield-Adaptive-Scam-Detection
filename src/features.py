@@ -220,35 +220,37 @@ _NLP = {}
 
 
 def _nlp():
-    from pathlib import Path
-    """Load NLTK resources from a project-local directory, downloading if missing."""
+    """Load bundled NLTK resources from a private user directory."""
     if not _NLP:
         import nltk
+        import os
+        import shutil
+        from pathlib import Path
 
         project_root = Path(__file__).resolve().parents[1]
-        nltk_dir = project_root / "nltk_data"
+        bundled_dir = project_root / "nltk_data"
+        nltk_dir = Path.home() / "nltk_data"
+
         nltk_dir.mkdir(parents=True, exist_ok=True)
+        os.chmod(nltk_dir, 0o700)
+
+        target_corpora = nltk_dir / "corpora"
+        target_corpora.mkdir(exist_ok=True)
+        os.chmod(target_corpora, 0o700)
+
+        for corpus in ("stopwords", "wordnet"):
+            source = bundled_dir / "corpora" / corpus
+            target = target_corpora / corpus
+
+            if not target.exists():
+                shutil.copytree(source, target)
+
+        for root, dirs, files in os.walk(nltk_dir):
+            os.chmod(root, 0o700)
+            for name in files:
+                os.chmod(Path(root) / name, 0o600)
 
         nltk.data.path.insert(0, str(nltk_dir))
-
-        resources = {
-            "corpora/stopwords": "stopwords",
-            "corpora/wordnet": "wordnet",
-        }
-
-        for resource_path, package in resources.items():
-            try:
-                nltk.data.find(resource_path)
-            except LookupError:
-                success = nltk.download(
-                    package,
-                    download_dir=str(nltk_dir),
-                    quiet=True,
-                )
-                if not success:
-                    raise RuntimeError(
-                        f"Unable to download NLTK resource: {package}"
-                    )
 
         from nltk.corpus import stopwords
         from nltk.stem import WordNetLemmatizer
