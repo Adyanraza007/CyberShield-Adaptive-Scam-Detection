@@ -234,7 +234,6 @@ def _nlp():
         resources = {
             "corpora/stopwords": "stopwords",
             "corpora/wordnet": "wordnet",
-            "corpora/omw-1.4": "omw-1.4",
         }
 
         for resource_path, package in resources.items():
