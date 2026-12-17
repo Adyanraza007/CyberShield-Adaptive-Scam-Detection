@@ -220,9 +220,16 @@ _NLP = {}
 
 
 def _nlp():
-    """Lazily load NLTK resources, downloading them if missing."""
+    from pathlib import Path
+    """Load NLTK resources from a project-local directory, downloading if missing."""
     if not _NLP:
         import nltk
+
+        project_root = Path(__file__).resolve().parents[1]
+        nltk_dir = project_root / "nltk_data"
+        nltk_dir.mkdir(parents=True, exist_ok=True)
+
+        nltk.data.path.insert(0, str(nltk_dir))
 
         resources = {
             "corpora/stopwords": "stopwords",
@@ -234,8 +241,15 @@ def _nlp():
             try:
                 nltk.data.find(resource_path)
             except LookupError:
-                if not nltk.download(package, quiet=True):
-                    raise RuntimeError(f"Unable to download NLTK resource: {package}")
+                success = nltk.download(
+                    package,
+                    download_dir=str(nltk_dir),
+                    quiet=True,
+                )
+                if not success:
+                    raise RuntimeError(
+                        f"Unable to download NLTK resource: {package}"
+                    )
 
         from nltk.corpus import stopwords
         from nltk.stem import WordNetLemmatizer
