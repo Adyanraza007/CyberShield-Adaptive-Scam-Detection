@@ -220,22 +220,34 @@ _NLP = {}
 
 
 def _nlp():
-    """Lazily load NLTK resources; fail with an actionable message if missing."""
+    """Lazily load NLTK resources, downloading them if missing."""
     if not _NLP:
-        try:
-            from nltk.corpus import stopwords
-            from nltk.stem import WordNetLemmatizer
-            sw = set(stopwords.words('english'))
-            lem = WordNetLemmatizer()
-            lem.lemmatize('tests')          # forces the wordnet corpus to load now
-        except LookupError as e:            # pragma: no cover
-            raise RuntimeError(
-                "NLTK data missing. Run:\n"
-                "  python -m nltk.downloader stopwords wordnet omw-1.4"
-            ) from e
-        _NLP['sw'] = sw
-        _NLP['lem'] = lem
-    return _NLP['sw'], _NLP['lem']
+        import nltk
+
+        resources = {
+            "corpora/stopwords": "stopwords",
+            "corpora/wordnet": "wordnet",
+            "corpora/omw-1.4": "omw-1.4",
+        }
+
+        for resource_path, package in resources.items():
+            try:
+                nltk.data.find(resource_path)
+            except LookupError:
+                if not nltk.download(package, quiet=True):
+                    raise RuntimeError(f"Unable to download NLTK resource: {package}")
+
+        from nltk.corpus import stopwords
+        from nltk.stem import WordNetLemmatizer
+
+        sw = set(stopwords.words("english"))
+        lem = WordNetLemmatizer()
+        lem.lemmatize("tests")
+
+        _NLP["sw"] = sw
+        _NLP["lem"] = lem
+
+    return _NLP["sw"], _NLP["lem"]
 
 
 @lru_cache(maxsize=300_000)
