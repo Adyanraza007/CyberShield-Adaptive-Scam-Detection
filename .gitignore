@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.venv/
+venv/
+.env
+
+# Datasets and experiments
+data/
+experiments/
+tests/
+
+# Model outputs: keep only deployment artifacts
+outputs/*
+!outputs/hybrid_20k/
+outputs/hybrid_20k/*
+!outputs/hybrid_20k/hybrid_model.pkl
+!outputs/hybrid_20k/hybrid_feature_builder.pkl
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Older app and unused modules
+app.py
+app2_before_rule_integration.py
+src/preprocess.py
+src/rule_engine_backup.py
+src/rule_engine_backup_before_revision.py
